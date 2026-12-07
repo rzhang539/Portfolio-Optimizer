@@ -1,0 +1,14 @@
+# Python / virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+
+# Local data, caches, and SQLite databases
+*.db
+*.sqlite
+*.sqlite3
+.cache/
+.edgar_cache/
+data/
