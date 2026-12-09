@@ -5,7 +5,7 @@ from dotenv import load_dotenv
 BASE_DIR = Path(__file__).resolve().parent
 load_dotenv(BASE_DIR / ".env")
 
-DATA_DIR = BASE_DIR/"data"
+DATA_DIR = BASE_DIR / "data"
 DB_PATH = DATA_DIR / "portfolio.db"
 CACHE_DIR = DATA_DIR / "cache"
 
@@ -15,7 +15,7 @@ EDGAR_IDENTITY = os.getenv("AGENT_HEADER", "PortfolioOptimizer user@example.com"
 
 # Default data window & starter multi-asset ETF universe
 DEFAULT_START_DATE = os.getenv("PORTFOLIO_START_DATE", "2008-01-01")
-DEFAULT_TICKERS = [
+DEFAULT_STOCK_TICKERS = [
     "SPY", "QQQ", "IWM",
     "AAPL", "MSFT", "META", "NVDA", "TSM",
     "ABBV", "BMY",
@@ -30,7 +30,6 @@ DEFAULT_FRED_SERIES = [
     "UNRATE",    # Unemployment Rate
     "VIXCLS",    # CBOE Volatility Index (VIX)
 ]
-
 
 def ensure_dirs() -> None:
     """Create data and cache directories if they do not exist."""
