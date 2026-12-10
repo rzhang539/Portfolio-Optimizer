@@ -4,46 +4,51 @@ from config import DEFAULT_STOCK_TICKERS, DEFAULT_FRED_SERIES, DB_PATH
 DB = DB_PATH
 
 def init_db() -> None:
-    with sqlite3.connect(DB) as conn:
-        cursor = conn.cursor()
-        cursor.execute("""
-            CREATE TABLE IF NOT EXISTS stocks (
-                date TEXT NOT NULL,
-                ticker TEXT NOT NULL,
-                price REAL NOT NULL,
-                PRIMARY KEY (ticker, date)
-            )
-        """)
+    
+    conn = sqlite3.connect(DB) 
+    
+    try:
+        with conn:
 
-        cursor.execute("""
-            CREATE TABLE IF NOT EXISTS fred (
-                date TEXT NOT NULL,
-                indicator TEXT NOT NULL,
-                value REAL NOT NULL,
-                PRIMARY KEY (date, indicator)
-            )
-        """)
+            cursor = conn.cursor()
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS stocks (
+                    date TEXT NOT NULL,
+                    ticker TEXT NOT NULL,
+                    price REAL NOT NULL,
+                    PRIMARY KEY (ticker, date)
+                )
+            """)
 
-        cursor.execute("""
-            CREATE TABLE IF NOT EXISTS sec13f (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                fund TEXT NOT NULL,
-                cik INTEGER NOT NULL,
-                accession TEXT NOT NULL,
-                form TEXT NOT NULL,   
-                date TEXT NOT NULL,
-                period TEXT,
-                nameofissuer TEXT NOT NULL,            
-                cusip TEXT NOT NULL,                
-                titleofclass TEXT NOT NULL,
-                shares REAL NOT NULL,
-                putcall TEXT,
-                value REAL NOT NULL,
-                UNIQUE (accession, nameofissuer, titleofclass, putcall)
-            )
-        """)
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS fred (
+                    date TEXT NOT NULL,
+                    indicator TEXT NOT NULL,
+                    value REAL NOT NULL,
+                    PRIMARY KEY (date, indicator)
+                )
+            """)
 
-    conn.close()
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS sec13f (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    fund TEXT NOT NULL,
+                    cik INTEGER NOT NULL,
+                    accession TEXT NOT NULL,
+                    form TEXT NOT NULL,   
+                    date TEXT NOT NULL,
+                    period TEXT,
+                    nameofissuer TEXT NOT NULL,            
+                    cusip TEXT NOT NULL,                
+                    titleofclass TEXT NOT NULL,
+                    shares REAL NOT NULL,
+                    putcall TEXT,
+                    value REAL NOT NULL,
+                    UNIQUE (accession, nameofissuer, titleofclass, putcall)
+                )
+            """)
+    finally:
+        conn.close()
 
 ## still needs to complete the SEC13F table, but going to build the ingest engine first 
 ## still needs a insert function to insert into sqlDB 
@@ -51,27 +56,31 @@ def init_db() -> None:
 
 def insert_FRED_table(clean_fred: list) -> None:
 
-    with sqlite3.connect(DB) as conn:
-        cursor = conn.cursor()
-        cursor.executemany("""
-            INSERT INTO fred (date, indicator, value)
-            VALUES (?, ?, ?)
-            ON CONFLICT (date, indicator)
-            DO UPDATE SET value = excluded.value
-        """, clean_fred)
-
-    conn.close() 
+    conn = sqlite3.connect(DB)
+    try:
+        with conn:
+            cursor = conn.cursor()
+            cursor.executemany("""
+                INSERT INTO fred (date, indicator, value)
+                VALUES (?, ?, ?)
+                ON CONFLICT (date, indicator)
+                DO UPDATE SET value = excluded.value
+            """, clean_fred)
+    finally:
+        conn.close() 
 
 def insert_stock_table(clean_stock: list) -> None:
 
-    with sqlite3.connect(DB) as conn:
-        cursor = conn.cursor()
-        cursor.executemany("""
-            INSERT INTO stocks (date, ticker, price)
-            VALUES (?, ?, ?)
-            ON CONFLICT (ticker, date)
-            DO UPDATE SET price = excluded.price; 
-        """, clean_stock)
-
-    conn.close()
+    conn = sqlite3.connect(DB)
+    try:
+        with conn:
+            cursor = conn.cursor()
+            cursor.executemany("""
+                INSERT INTO stocks (date, ticker, price)
+                VALUES (?, ?, ?)
+                ON CONFLICT (ticker, date)
+                DO UPDATE SET price = excluded.price; 
+            """, clean_stock)
+    finally:
+        conn.close()
 
