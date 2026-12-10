@@ -43,7 +43,7 @@ def init_db() -> None:
             )
         """)
 
-        conn.close()
+    conn.close()
 
 ## still needs to complete the SEC13F table, but going to build the ingest engine first 
 ## still needs a insert function to insert into sqlDB 
@@ -60,7 +60,7 @@ def insert_FRED_table(clean_fred: list) -> None:
             DO UPDATE SET value = excluded.value
         """, clean_fred)
 
-        conn.close() 
+    conn.close() 
 
 def insert_stock_table(clean_stock: list) -> None:
 
@@ -73,5 +73,5 @@ def insert_stock_table(clean_stock: list) -> None:
             DO UPDATE SET price = excluded.price; 
         """, clean_stock)
 
-        conn.close()
+    conn.close()
 

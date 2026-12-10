@@ -2,5 +2,6 @@
 
 from pathlib import Path
 
-p = Path("toy/a/b")
-p.mkdir(parents=True)
+with open ("x.txt", "w") as f:
+    pass
+print(f)
