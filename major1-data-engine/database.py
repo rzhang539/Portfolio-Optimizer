@@ -24,6 +24,31 @@ def init_db() -> None:
             )
         """)
 
+        cursor.execute("""
+            CREATE TABLE IF NOT EXISTS sec13f (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                fund TEXT NOT NULL,
+                cik INTEGER NOT NULL,
+                accession TEXT NOT NULL,
+                form TEXT NOT NULL,   
+                date TEXT NOT NULL,
+                period TEXT,
+                nameofissuer TEXT NOT NULL,            
+                cusip TEXT NOT NULL,                
+                titleofclass TEXT NOT NULL,
+                shares REAL NOT NULL,
+                putcall TEXT,
+                value REAL NOT NULL,
+                UNIQUE (accession, nameofissuer, titleofclass, putcall)
+            )
+        """)
+
+        conn.close()
+
+## still needs to complete the SEC13F table, but going to build the ingest engine first 
+## still needs a insert function to insert into sqlDB 
+
+
 def insert_FRED_table(clean_fred: list) -> None:
 
     with sqlite3.connect(DB) as conn:
@@ -35,6 +60,8 @@ def insert_FRED_table(clean_fred: list) -> None:
             DO UPDATE SET value = excluded.value
         """, clean_fred)
 
+        conn.close() 
+
 def insert_stock_table(clean_stock: list) -> None:
 
     with sqlite3.connect(DB) as conn:
@@ -45,4 +72,6 @@ def insert_stock_table(clean_stock: list) -> None:
             ON CONFLICT (ticker, date)
             DO UPDATE SET price = excluded.price; 
         """, clean_stock)
+
+        conn.close()
 
