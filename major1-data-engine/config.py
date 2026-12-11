@@ -10,6 +10,7 @@ DB_PATH = DATA_DIR / "portfolio.db"
 CACHE_DIR = DATA_DIR / "cache"
 
 # API keys & external settings
+ALPHAVANTAGE_KEY = os.getenv("ALPHAVANTAGE_KEY", "").strip()
 FRED_API_KEY = os.getenv("FRED_API_KEY", "").strip()
 EDGAR_IDENTITY = os.getenv("AGENT_HEADER", "PortfolioOptimizer user@example.com").strip()
 
@@ -18,8 +19,8 @@ DEFAULT_START_DATE = os.getenv("PORTFOLIO_START_DATE", "2008-01-01")
 DEFAULT_STOCK_TICKERS = [
     "SPY", "QQQ", "IWM",
     "AAPL", "MSFT", "META", "NVDA", "TSM",
-    "ABBV", "BMY",
-    "COST", "TGT", "WMT", "BRK-B",
+    "ABBV", "BMY", "COST", "TGT", "WMT", "BRK-B",
+    "EWZ", "EWY", "EWT", "EWJ", "KWEB",
     "GLD", "GDX", "SLV"
 ]
 DEFAULT_FRED_SERIES = [

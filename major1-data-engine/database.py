@@ -50,9 +50,7 @@ def init_db() -> None:
     finally:
         conn.close()
 
-## still needs to complete the SEC13F table, but going to build the ingest engine first 
-## still needs a insert function to insert into sqlDB 
-
+##13f is not gunna be used until later 
 
 def insert_FRED_table(clean_fred: list) -> None:
 
