@@ -28,7 +28,7 @@ def pydantic_stocks():
     for ticker in DEFAULT_STOCK_TICKERS:
         cache_path = Path(f"{ticker}.json")
         
-        with open(cache_path, "r", utf=8) as f:
+        with open(cache_path, "r", encoding="utf-8") as f:
             loaded_data = json.load(f)
 
         cleaned_data = []
