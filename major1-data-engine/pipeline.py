@@ -25,7 +25,7 @@ def pull_stock_prices():
 
 
 def pydantic_stocks():
-    for ticker in DEFAULT_STOCK_TICKERS:
+    for ticker in DEFAULT_STOCK_TICKERS[:5]:
         cache_path = Path(f"{ticker}.json")
         
         with open(cache_path, "r", encoding="utf-8") as f:
@@ -34,13 +34,14 @@ def pydantic_stocks():
         cleaned_data = []
         bad_data = [] 
 
-        try:
-            for date, price in loaded_data.items():
+
+        for date, price in loaded_data.items():
+            try:
                 cleaned_date, cleaned_price = stockprices(date=date, price=price["4. close"])   
                 cleaned_data.append((cleaned_date, cleaned_price))
-        except ValidationError as exe:
-            bad_data.append(loaded_data)
-            print(exe)
+            except ValidationError as exe:
+                bad_data.append((date, price))
+                print(exe)
 
         print(f"{ticker} cleaned: {len(cleaned_data)}")
         print(f"{ticker} bad: {len(bad_data)}")
