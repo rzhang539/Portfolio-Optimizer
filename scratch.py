@@ -5,7 +5,6 @@ import requests
 import json
 from pathlib import Path 
 
-ALPHAVANTAGE_KEY = "9IIJGQDRMG1UVI7U"
 
 def get_stock_prices_AV(ticker: str) -> dict:
 
