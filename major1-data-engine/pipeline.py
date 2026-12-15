@@ -37,8 +37,8 @@ def pydantic_stocks():
 
         for date, price in loaded_data.items():
             try:
-                cleaned_date, cleaned_price = stockprices(date=date, price=price["4. close"])   
-                cleaned_data.append((cleaned_date, cleaned_price))
+                cleaned = stockprices(date=date, price=price["4. close"])   
+                cleaned_data.append((cleaned.date, cleaned.price))
             except ValidationError as exe:
                 bad_data.append((date, price))
                 print(exe)

@@ -5,6 +5,7 @@ __pycache__/
 venv/
 .env
 /scratch.py
+*.json
 
 # Local data, caches, and SQLite databases
 *.db
