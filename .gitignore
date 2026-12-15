@@ -4,6 +4,7 @@ __pycache__/
 .venv/
 venv/
 .env
+scratch.py
 
 # Local data, caches, and SQLite databases
 *.db
