@@ -1,4 +1,5 @@
 import sqlite3
+from sqlite3 import OperationalError
 from config import DEFAULT_STOCK_TICKERS, DEFAULT_FRED_SERIES, DB_PATH 
 
 DB = DB_PATH
@@ -101,3 +102,19 @@ def confirm_stock_inDB(ticker: str) -> list[tuple]:
 
     return revert_list    
 
+def delete_table_DB(table_name: str) -> None:
+
+    conn = sqlite3.connect(DB)
+    try:
+        with conn:
+            cur = conn.cursor()
+            cur.execute(""""
+                DROP TABLE ?
+            """, (table_name,))
+            print(f"{table_name} table dropped in DB")
+    except OperationalError as exe:
+        print(f"failed to delete {table_name} table in DB")
+        print(exe)
+    finally:
+        conn.close()
+    
