@@ -1,10 +1,7 @@
 import requests
 import time 
 import json 
-import datetime as dt
 from pathlib import Path 
-from pydantic import BaseModel, field_validator, Field
-from typing import Annotated
 
 from config import ALPHAVANTAGE_KEY
 
