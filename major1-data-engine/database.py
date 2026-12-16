@@ -67,18 +67,37 @@ def insert_FRED_table(clean_fred: list) -> None:
     finally:
         conn.close() 
 
-def insert_stock_table(clean_stock: list) -> None:
+def insert_stock_table(ticker: str, clean_stock: list) -> None:
+
+    rows = [(ticker, date, price) for date, price in clean_stock]
 
     conn = sqlite3.connect(DB)
     try:
         with conn:
             cursor = conn.cursor()
             cursor.executemany("""
-                INSERT INTO stocks (date, ticker, price)
+                INSERT INTO stocks (ticker, date, price)
                 VALUES (?, ?, ?)
                 ON CONFLICT (ticker, date)
                 DO UPDATE SET price = excluded.price; 
-            """, clean_stock)
+            """, rows)
     finally:
         conn.close()
+
+def confirm_stock_inDB(ticker: str) -> list[tuple]:
+
+    revert_list = []
+
+    with sqlite3.connect(DB) as conn:
+        cur = conn.cursor()
+        cur.execute(f"""
+            SELECT *
+            FROM stocks
+            WHERE ticker = ?;
+        """, (ticker, ),
+        )
+        revert_list = cur.fetchall()
+    conn.close()
+
+    return revert_list    
 
