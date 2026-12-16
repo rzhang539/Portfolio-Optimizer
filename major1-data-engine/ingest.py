@@ -12,7 +12,7 @@ def get_stock_prices_AV(ticker: str) -> dict:
 
     url = f'https://www.alphavantage.co/query?function=TIME_SERIES_WEEKLY&symbol={ticker}&apikey={ALPHAVANTAGE_KEY}'
     r = requests.get(url)
-    time.sleep(10)
+    time.sleep(5)
     data = r.json()
     print(data.keys())
     return data['Weekly Time Series']

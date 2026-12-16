@@ -15,13 +15,13 @@ FRED_API_KEY = os.getenv("FRED_API_KEY", "").strip()
 EDGAR_IDENTITY = os.getenv("AGENT_HEADER", "PortfolioOptimizer user@example.com").strip()
 
 # Default data window & starter multi-asset ETF universe
-DEFAULT_START_DATE = os.getenv("PORTFOLIO_START_DATE", "2008-01-01")
+DEFAULT_START_DATE = os.getenv("PORTFOLIO_START_DATE", "1998-01-01")
 DEFAULT_STOCK_TICKERS = [
     "SPY", "QQQ", "IWM",
     "AAPL", "MSFT", "META", "NVDA", "TSM",
     "ABBV", "BMY", "COST", "TGT", "WMT", "BRK-B",
     "EWZ", "EWY", "EWT", "EWJ", "KWEB",
-    "GLD", "GDX", "SLV"
+    "GLD", "GDX", "SLV", "USO"
 ]
 DEFAULT_FRED_SERIES = [
     "DGS10",     # 10-Year Treasury Yield
