@@ -13,10 +13,10 @@ def get_stock_prices_AV(ticker: str) -> dict:
     r.raise_for_status()
     time.sleep(5)
     data = r.json()
-    return data
+    return data['Weekly Time Series']
 
 
-def pull_stock_prices(ticker: list[str]) -> list[dict]:
+def pull_stock_prices(ticker: str) -> list[dict]:
 
     cache_path = CACHE_DIR / f"{ticker}.json"
     if cache_path.exists():
@@ -30,7 +30,3 @@ def pull_stock_prices(ticker: list[str]) -> list[dict]:
         print(f"{ticker}: loaded directly off API")
 
     return AVdata 
-
-
-AAPL = get_stock_prices_AV("AAPL")
-print(AAPL)
