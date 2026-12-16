@@ -16,7 +16,7 @@ def main():
     good_ticker = []
 
     init_db()
-    for ticker in DEFAULT_STOCK_TICKERS[:2]:
+    for ticker in DEFAULT_STOCK_TICKERS[:10]:
         try:
             raw = pull_stock_prices(ticker)
             clean, bad = pydantic_stocks(raw)
@@ -33,6 +33,7 @@ def main():
         else:
             good_ticker.append(ticker)
 
+    
 
 
 

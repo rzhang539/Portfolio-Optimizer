@@ -13,20 +13,24 @@ def get_stock_prices_AV(ticker: str) -> dict:
     r.raise_for_status()
     time.sleep(5)
     data = r.json()
-    return data['Weekly Time Series']
+    return data
 
 
 def pull_stock_prices(ticker: list[str]) -> list[dict]:
 
-    cache_data = CACHE_DIR / f"{ticker},json"
-    if cache_data.exists():
-        with open(f"{ticker}.json", "r", encoding="utf-8") as f:
+    cache_path = CACHE_DIR / f"{ticker}.json"
+    if cache_path.exists():
+        with open(cache_path, "r", encoding="utf-8") as f:
             AVdata = json.load(f)
         print(f"{ticker}: loaded from cache")
     else:
         AVdata = get_stock_prices_AV(f"{ticker}")
-        with open(f"{CACHE_DIR} / {ticker}.json", "w", encoding="utf-8") as f:
+        with open(cache_path, "w", encoding="utf-8") as f:
             json.dump(AVdata, f, indent=4)
         print(f"{ticker}: loaded directly off API")
 
     return AVdata 
+
+
+AAPL = get_stock_prices_AV("AAPL")
+print(AAPL)

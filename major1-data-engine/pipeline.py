@@ -9,13 +9,10 @@ class stockprices(BaseModel):
     @field_validator('date', mode='after')
     @classmethod
     def filter_date(cls, date):
-        try:
-            return dt.date.fromisoformat(date).isoformat()
-        except ValueError as exe:
-            raise ValueError(exe)
+        return dt.date.fromisoformat(date).isoformat()
         
 
-def pydantic_stocks(loaded_data: list[dict]) -> tuple[list[str], list[str]]:
+def pydantic_stocks(loaded_data: dict) -> tuple[list[str], list[str]]:
 
         cleaned_data = []
         bad_data = [] 
@@ -27,5 +24,6 @@ def pydantic_stocks(loaded_data: list[dict]) -> tuple[list[str], list[str]]:
             except ValidationError as exe:
                 bad_data.append((date, price))
                 print(exe)
+                raise ValueError()
 
         return cleaned_data, bad_data
