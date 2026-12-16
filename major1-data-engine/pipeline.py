@@ -12,7 +12,7 @@ class stockprices(BaseModel):
         return dt.date.fromisoformat(date).isoformat()
         
 
-def pydantic_stocks(loaded_data: dict) -> tuple[list[str], list[str]]:
+def pydantic_stocks(loaded_data: dict) -> tuple[list[tuple], list[tuple]]:
 
         cleaned_data = []
         bad_data = [] 
@@ -24,6 +24,5 @@ def pydantic_stocks(loaded_data: dict) -> tuple[list[str], list[str]]:
             except ValidationError as exe:
                 bad_data.append((date, price))
                 print(exe)
-                raise ValueError()
 
         return cleaned_data, bad_data

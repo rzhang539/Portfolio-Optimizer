@@ -16,7 +16,7 @@ def get_stock_prices_AV(ticker: str) -> dict:
     return data['Weekly Time Series']
 
 
-def pull_stock_prices(ticker: str) -> list[dict]:
+def pull_stock_prices(ticker: str) -> dict:
 
     cache_path = CACHE_DIR / f"{ticker}.json"
     if cache_path.exists():
