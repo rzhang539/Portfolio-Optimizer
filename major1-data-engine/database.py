@@ -104,13 +104,15 @@ def confirm_stock_inDB(ticker: str) -> list[tuple]:
 
 def delete_table_DB(table_name: str) -> None:
 
+    t_name = table_name 
+
     conn = sqlite3.connect(DB)
     try:
         with conn:
             cur = conn.cursor()
-            cur.execute(""""
-                DROP TABLE ?
-            """, (table_name,))
+            cur.execute(f"""
+                DROP TABLE {t_name}
+            """)
             print(f"{table_name} table dropped in DB")
     except OperationalError as exe:
         print(f"failed to delete {table_name} table in DB")

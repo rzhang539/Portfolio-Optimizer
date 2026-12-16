@@ -18,33 +18,17 @@ def get_stock_prices_AV(ticker: str) -> dict:
     return data['Weekly Time Series']
 
 
-def pull_stock_prices(stock_tickers: list[str]) -> None:
+def pull_stock_prices(ticker: list[str]) -> list[dict]:
 
-    all_tickers = []
-    cache_count = 0
-    API_count = 0
+    cache_data = Path(f"{ticker}.json")
+    if cache_data.exists():
+        with open(f"{ticker}.json", "r", encoding="utf-8") as f:
+            AVdata = json.load(f)
+        print(f"{ticker}: loaded from cache")
+    else:
+        AVdata = get_stock_prices_AV(f"{ticker}")
+        with open(f"{ticker}.json", "w", encoding="utf-8") as f:
+            json.dump(AVdata, f, indent=4)
+        print(f"{ticker}: loaded directly off API")
 
-    for ticker in stock_tickers:
-
-        cache_data = Path(f"{ticker}.json")
-        if cache_data.exists():
-            with open(f"{ticker}.json", "r", encoding="utf-8") as f:
-                AVdata = json.load(f)
-            print(f"{ticker}: loaded from cache")
-            cache_count += 1
-        else:
-            AVdata = get_stock_prices_AV(f"{ticker}")
-            with open(f"{ticker}.json", "w", encoding="utf-8") as f:
-                json.dump(AVdata, f, indent=4)
-            print(f"{ticker}: loaded directly off API")
-            API_count += 1
-        
-        print(f"{ticker}: {type(AVdata)}")
-        print(f"{ticker}: {len(AVdata)}")
-
-        all_tickers.append(ticker)
-
-    print(f"total load off cache: {cache_count}")
-    print(f"total load off API: {API_count}")
-    print(f"total number of tickers avab: {len(all_tickers)}")
-    print(all_tickers)
+    return AVdata 

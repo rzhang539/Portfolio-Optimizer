@@ -4,11 +4,6 @@ from pydantic import ValidationError, field_validator, Field, BaseModel
 import datetime as dt 
 from typing import Annotated
 
-from config import DEFAULT_STOCK_TICKERS, DB_PATH
-
-db_path = Path(DB_PATH)
-db_path.parent.mkdir(parents=True, exist_ok=True)
-
 class stockprices(BaseModel):
     date: str
     price: Annotated[float, Field(gt=0)] 
@@ -22,12 +17,7 @@ class stockprices(BaseModel):
             raise ValueError(exe)
         
 
-def pydantic_stocks(ticker: str) -> tuple[list[str], list[str]]:
-
-        cache_path = Path(f"{ticker}.json")
-        
-        with open(cache_path, "r", encoding="utf-8") as f:
-            loaded_data = json.load(f)
+def pydantic_stocks(loaded_data: list[dict]) -> tuple[list[str], list[str]]:
 
         cleaned_data = []
         bad_data = [] 
