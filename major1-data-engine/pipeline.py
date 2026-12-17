@@ -40,7 +40,9 @@ class FREDdata(BaseModel):
     @classmethod
     def value_clean(cls, value):
         if value in ['None', 'none', '.' ,'']:
-            return 
+            raise ValueError(f"missing value: {value!r}")
+        else:
+            return value 
         
 def pydantic_FRED(data: list) -> tuple[list[str, float], list[str, float]]:
 
