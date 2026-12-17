@@ -47,6 +47,9 @@ def main():
         try:
             raw = pull_FRED_data(ticker)
             cleaned_data, bad_data = pydantic_FRED(raw)
+            print(f"  for {ticker}")
+            print(f"     cleaned: {len(cleaned_data)}")
+            print(f"     bad: {len(bad_data)}")
         except requests.exceptions.RequestException as exe:    
             print(exe)
             bad_FRED.append(ticker)

@@ -36,6 +36,12 @@ class FREDdata(BaseModel):
     def date_clean(cls, date):
         return dt.date.fromisoformat(date).isoformat()
 
+    @field_validator('value', mode='before')
+    @classmethod
+    def value_clean(cls, value):
+        if value in ['None', 'none', '.' ,'']:
+            return 
+        
 def pydantic_FRED(data: list) -> tuple[list[str, float], list[str, float]]:
 
     good_data = []
@@ -47,6 +53,6 @@ def pydantic_FRED(data: list) -> tuple[list[str, float], list[str, float]]:
             good_data.append(cleaned)
         except ValidationError as exe:
             print(exe)
-            bad_data.append(cleaned)
+            bad_data.append(individual)
 
     return good_data, bad_data
