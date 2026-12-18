@@ -47,7 +47,7 @@ def main():
     for ticker in DEFAULT_FRED_SERIES[:2]:
         try:
             raw = pull_FRED_data(ticker)
-            cleaned_data, bad_data = pydantic_FRED(raw)
+            cleaned_data, bad_data = pydantic_FRED(ticker, raw)
             print(f"  for {ticker}")
             print(f"     cleaned: {len(cleaned_data)}")
             print(f"     bad: {len(bad_data)}")
@@ -66,16 +66,7 @@ def main():
     print(f"number of good FRED: {len(good_FRED)}")
     print(good_FRED)
     print(f"bad FRED: {bad_FRED}")
-    
-    print(type(cleaned_data))
-    print(len(cleaned_data))
 
-    for xyz in cleaned_data[:3]:
-        print(xyz)
-        print(type(xyz))
-
-
-   
 
 if __name__ == "__main__":
     main()
