@@ -1,14 +1,20 @@
-from pathlib import Path
-import json
+import argparse
 
-abc = Path("AAPL.json") 
 
-print(type(abc))
-print(abc)
+def brew(size):
+    print(f"brewing a {size} coffee")
 
-if abc.exists():
-    with open(abc, "r", encoding="utf-8") as f:
-        returned = json.load(f)
 
-print(type(returned))
-print(returned.keys())
+def clean():
+    print("cleaning the machine")
+
+
+parser = argparse.ArgumentParser()
+parser.add_argument("--mode", choices=["brew", "clean"], required=True)
+parser.add_argument("--size", choices=['small, medium', 'large'], default="medium")
+args = parser.parse_args()
+
+if args.mode == "brew":
+    brew(args.size)
+elif args.mode == "clean":
+    clean()

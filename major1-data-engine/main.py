@@ -8,35 +8,36 @@ import pprint
 
 def main():
 
-    #assure the dirs are up
+    #assure the dirs are up, creates DB
     ensure_dirs()
+    init_db()
 
-    #if any tickers are bad
-    # bad_ticker = []
-    # good_ticker = []
 
-    # init_db()
-    # for ticker in DEFAULT_STOCK_TICKERS[:10]:
-    #     try:
-    #         raw = pull_stock_prices(ticker)
-    #         clean, bad = pydantic_stocks(raw)
-    #         print(f"ticker: {ticker} - clean: {len(clean)} - bad: {len(bad)}")
+    # if any tickers are bad
+    bad_ticker = []
+    good_ticker = []
+
+    for ticker in DEFAULT_STOCK_TICKERS[:10]:
+        try:
+            raw = pull_stock_prices(ticker)
+            clean, bad = pydantic_stocks(raw)
+            print(f"ticker: {ticker} - clean: {len(clean)} - bad: {len(bad)}")
             
-    #         insert_stock_table(ticker, clean)
-    #         confirm = confirm_stock_inDB(ticker)
-    #         print(f"{ticker} has {len(confirm)} entries in DB")
-    #     except requests.exceptions.RequestException as exe:
-    #         print(f"request error: {exe}")
-    #         bad_ticker.append(ticker)
-    #     except Exception as exe:
-    #         bad_ticker.append(ticker)
-    #         print(f"{ticker} failed: {type(exe).__name__}: {exe}")
-    #     else:
-    #         good_ticker.append(ticker)
+            insert_stock_table(clean)
+            confirm = confirm_stock_inDB(ticker)
+            print(f"{ticker} has {len(confirm)} entries in DB")
+        except requests.exceptions.RequestException as exe:
+            print(f"request error: {exe}")
+            bad_ticker.append(ticker)
+        except Exception as exe:
+            bad_ticker.append(ticker)
+            print(f"{ticker} failed: {type(exe).__name__}: {exe}")
+        else:
+            good_ticker.append(ticker)
 
-    # print(f"# good ticker: {len(good_ticker)}")
-    # print(f"{good_ticker}")
-    # print(f"bad ticker: {bad_ticker}")
+    print(f"# good ticker: {len(good_ticker)}")
+    print(f"{good_ticker}")
+    print(f"bad ticker: {bad_ticker}")
 
     #FRED Data
 

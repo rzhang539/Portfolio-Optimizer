@@ -12,7 +12,7 @@ class stockprices(BaseModel):
         return dt.date.fromisoformat(date).isoformat()
         
 
-def pydantic_stocks(loaded_data: dict) -> tuple[list[tuple[str, float]], list[tuple]]:
+def pydantic_stocks(ticker: str, loaded_data: dict) -> tuple[list[tuple[str, float]], list[tuple]]:
 
     cleaned_data = []
     bad_data = [] 
@@ -20,9 +20,9 @@ def pydantic_stocks(loaded_data: dict) -> tuple[list[tuple[str, float]], list[tu
     for date, price in loaded_data.items():
         try:
             cleaned = stockprices(date=date, price=price["4. close"])   
-            cleaned_data.append((cleaned.date, cleaned.price))
+            cleaned_data.append((ticker, cleaned.date, cleaned.price))
         except ValidationError as exe:
-            bad_data.append((date, price))
+            bad_data.append((ticker, date, price))
             print(exe)
 
     return cleaned_data, bad_data
@@ -44,7 +44,7 @@ class FREDdata(BaseModel):
         else:
             return value 
         
-def pydantic_FRED(data: list) -> tuple[list[str, float], list[str, float]]:
+def pydantic_FRED(ticker: str, data: list) -> tuple[list[str, float], list[str, float]]:
 
     good_data = []
     bad_data = []
@@ -52,7 +52,7 @@ def pydantic_FRED(data: list) -> tuple[list[str, float], list[str, float]]:
     for individual in data: 
         try:
             cleaned = FREDdata(date=individual["date"], value=individual["value"])
-            good_data.append(cleaned)
+            good_data.append((ticker, cleaned.date, cleaned.value))
         except ValidationError as exe:
             # print(exe)
             bad_data.append(individual)

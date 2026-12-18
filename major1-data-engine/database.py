@@ -70,9 +70,7 @@ def delete_table_DB(table_name: str) -> None:
         conn.close()
     
 
-def insert_FRED_table(ticker: str, clean_fred: list) -> None:
-
-    rows = [(d.date, ticker, d.value) for d in clean_fred]
+def insert_FRED_table(clean_fred: list) -> None:
 
     conn = sqlite3.connect(DB)
     try:
@@ -83,7 +81,7 @@ def insert_FRED_table(ticker: str, clean_fred: list) -> None:
                 VALUES (?, ?, ?)
                 ON CONFLICT (date, indicator)
                 DO UPDATE SET value = excluded.value
-            """, rows)
+            """, clean_fred)
     finally:
         conn.close() 
 
@@ -104,9 +102,7 @@ def confirm_FRED_inDB(ticker: str) -> list[tuple]:
 
     return revert
 
-def insert_stock_table(ticker: str, clean_stock: list) -> None:
-
-    rows = [(ticker, date, price) for date, price in clean_stock]
+def insert_stock_table(clean_stock: list) -> None:
 
     conn = sqlite3.connect(DB)
     try:
@@ -117,7 +113,7 @@ def insert_stock_table(ticker: str, clean_stock: list) -> None:
                 VALUES (?, ?, ?)
                 ON CONFLICT (ticker, date)
                 DO UPDATE SET price = excluded.price; 
-            """, rows)
+            """, clean_stock)
     finally:
         conn.close()
 
@@ -125,16 +121,19 @@ def confirm_stock_inDB(ticker: str) -> list[tuple]:
 
     revert_list = []
 
-    with sqlite3.connect(DB) as conn:
-        cur = conn.cursor()
-        cur.execute(f"""
-            SELECT *
-            FROM stocks
-            WHERE ticker = ?;
-        """, (ticker, ),
-        )
-        revert_list = cur.fetchall()
-    conn.close()
+    conn = sqlite3.connect(DB)
+    try: 
+        with conn:
+            cur = conn.cursor()
+            cur.execute(f"""
+                SELECT *
+                FROM stocks
+                WHERE ticker = ?;
+            """, (ticker, ),
+            )
+            revert_list = cur.fetchall()
+    finally:
+        conn.close()
 
     return revert_list    
 
