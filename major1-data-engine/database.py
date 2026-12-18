@@ -51,9 +51,28 @@ def init_db() -> None:
     finally:
         conn.close()
 
-##13f is not gunna be used until later 
+def delete_table_DB(table_name: str) -> None:
 
-def insert_FRED_table(clean_fred: list) -> None:
+    t_name = table_name 
+
+    conn = sqlite3.connect(DB)
+    try:
+        with conn:
+            cur = conn.cursor()
+            cur.execute(f"""
+                DROP TABLE {t_name}
+            """)
+            print(f"{table_name} table dropped in DB")
+    except OperationalError as exe:
+        print(f"failed to delete {table_name} table in DB")
+        print(exe)
+    finally:
+        conn.close()
+    
+
+def insert_FRED_table(ticker: str, clean_fred: list) -> None:
+
+    rows = [(d.date, ticker, d.value) for d in clean_fred]
 
     conn = sqlite3.connect(DB)
     try:
@@ -64,9 +83,26 @@ def insert_FRED_table(clean_fred: list) -> None:
                 VALUES (?, ?, ?)
                 ON CONFLICT (date, indicator)
                 DO UPDATE SET value = excluded.value
-            """, clean_fred)
+            """, rows)
     finally:
         conn.close() 
+
+def confirm_FRED_inDB(ticker: str) -> list[tuple]:
+
+    conn = sqlite3.connect(DB)
+    try:
+        with conn:
+            cur = conn.cursor()
+            cur.execute("""
+                SELECT *
+                FROM fred
+                WHERE indicator = ?
+            """, (ticker,))
+            revert = cur.fetchall()
+    finally:
+        conn.close() 
+
+    return revert
 
 def insert_stock_table(ticker: str, clean_stock: list) -> None:
 
@@ -102,21 +138,4 @@ def confirm_stock_inDB(ticker: str) -> list[tuple]:
 
     return revert_list    
 
-def delete_table_DB(table_name: str) -> None:
-
-    t_name = table_name 
-
-    conn = sqlite3.connect(DB)
-    try:
-        with conn:
-            cur = conn.cursor()
-            cur.execute(f"""
-                DROP TABLE {t_name}
-            """)
-            print(f"{table_name} table dropped in DB")
-    except OperationalError as exe:
-        print(f"failed to delete {table_name} table in DB")
-        print(exe)
-    finally:
-        conn.close()
     

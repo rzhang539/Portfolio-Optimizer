@@ -54,7 +54,7 @@ def pydantic_FRED(data: list) -> tuple[list[str, float], list[str, float]]:
             cleaned = FREDdata(date=individual["date"], value=individual["value"])
             good_data.append(cleaned)
         except ValidationError as exe:
-            print(exe)
+            # print(exe)
             bad_data.append(individual)
 
     return good_data, bad_data

@@ -1,5 +1,5 @@
 from pipeline import pydantic_stocks, pydantic_FRED
-from database import init_db, insert_FRED_table, insert_stock_table, confirm_stock_inDB, delete_table_DB
+from database import init_db, insert_FRED_table, confirm_FRED_inDB, insert_stock_table, confirm_stock_inDB, delete_table_DB
 from ingest import pull_stock_prices, pull_FRED_data
 from config import DEFAULT_STOCK_TICKERS, DEFAULT_FRED_SERIES, ensure_dirs
 
@@ -50,6 +50,9 @@ def main():
             print(f"  for {ticker}")
             print(f"     cleaned: {len(cleaned_data)}")
             print(f"     bad: {len(bad_data)}")
+            insert_FRED_table(ticker, cleaned_data)
+            from_DB = confirm_FRED_inDB(ticker)
+            print(f"     reverted from DB: {len(from_DB)}")
         except requests.exceptions.RequestException as exe:    
             print(exe)
             bad_FRED.append(ticker)
@@ -63,7 +66,12 @@ def main():
     print(good_FRED)
     print(f"bad FRED: {bad_FRED}")
     
+    print(type(cleaned_data))
+    print(len(cleaned_data))
 
+    for xyz in cleaned_data[:3]:
+        print(xyz)
+        print(type(xyz))
 
 
    
