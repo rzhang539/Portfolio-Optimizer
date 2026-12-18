@@ -12,7 +12,7 @@ class stockprices(BaseModel):
         return dt.date.fromisoformat(date).isoformat()
         
 
-def pydantic_stocks(ticker: str, loaded_data: dict) -> tuple[list[tuple[str, float]], list[tuple]]:
+def pydantic_stocks(ticker: str, loaded_data: dict) -> tuple[list[tuple[str, str, float]], list[tuple]]:
 
     cleaned_data = []
     bad_data = [] 
@@ -44,7 +44,7 @@ class FREDdata(BaseModel):
         else:
             return value 
         
-def pydantic_FRED(ticker: str, data: list) -> tuple[list[str, float], list[str, float]]:
+def pydantic_FRED(ticker: str, data: list) -> tuple[list[str, str, float], list[str, float]]:
 
     good_data = []
     bad_data = []

@@ -77,7 +77,7 @@ def insert_FRED_table(clean_fred: list) -> None:
         with conn:
             cursor = conn.cursor()
             cursor.executemany("""
-                INSERT INTO fred (date, indicator, value)
+                INSERT INTO fred (indicator, date, value)
                 VALUES (?, ?, ?)
                 ON CONFLICT (date, indicator)
                 DO UPDATE SET value = excluded.value

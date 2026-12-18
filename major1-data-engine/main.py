@@ -51,7 +51,7 @@ def main():
             print(f"  for {ticker}")
             print(f"     cleaned: {len(cleaned_data)}")
             print(f"     bad: {len(bad_data)}")
-            insert_FRED_table(ticker, cleaned_data)
+            insert_FRED_table(cleaned_data)
             from_DB = confirm_FRED_inDB(ticker)
             print(f"     reverted from DB: {len(from_DB)}")
         except requests.exceptions.RequestException as exe:    
