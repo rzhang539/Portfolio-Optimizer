@@ -19,10 +19,10 @@ def stock_full_pipeline(tickers: list, cache: bool) -> None:
             cleaned, bad = pydantic_stocks(ticker, raw)
             insert_stock_table(cleaned)
         except requests.exceptions.RequestException as exe:
-            print(f"request error: {exe}")
+            print(f"{ticker} failed, request error: {exe}")
             bad_ticker.append(ticker)
         except ValueError as exe:
-            print(exe)
+            print(f"{ticker} failed, {exe}")
             bad_ticker.append(ticker)
         except Exception as exe:
             bad_ticker.append(ticker)
@@ -31,9 +31,10 @@ def stock_full_pipeline(tickers: list, cache: bool) -> None:
             good_ticker.append(ticker)
 
     if cache:        
-        print("\n" + f"successfully backfilled {len(good_ticker)} out of {len(tickers)}" + "\n")
+        print("\n" + f"successfully backfilled {len(good_ticker)} out of {len(tickers)}")
     else:
-        print("\n" + f"successfulled updated {len(good_ticker)} out of {len(tickers)}" + "\n")
+        print("\n" + f"successfully updated {len(good_ticker)} out of {len(tickers)}")
+    print(f"bad tickers: {bad_ticker}" + "\n")
 
 def FRED_full_pipeline(tickers: list, use_cache: bool) -> None:
 
@@ -49,17 +50,19 @@ def FRED_full_pipeline(tickers: list, use_cache: bool) -> None:
             print(f"{ticker} failed to request, {type(exe)}: {exe}")
             bad_FRED.append(ticker)
         except ValueError as exe:
-            print(exe)
+            print(f"{ticker} failed, {exe}")
             bad_FRED.append(ticker)
         except Exception as exe:
             print(f"{ticker} failed the pipeline, {type(exe)} : {exe}")
+            bad_FRED.append(ticker)
         else:
             good_FRED.append(ticker)
 
     if use_cache:
-        print("\n" + f"successfully backfilled {len(good_FRED)} out of {len(tickers)}" + "\n")
+        print("\n" + f"successfully backfilled {len(good_FRED)} out of {len(tickers)}")
     else:
-        print("\n" + f"successfulled updated {len(good_FRED)} out of {len(tickers)}" + "\n")        
+        print("\n" + f"successfully updated {len(good_FRED)} out of {len(tickers)}")
+    print(f"bad FREDs: {bad_FRED}" + "\n")
 
 def main():
 

@@ -47,7 +47,7 @@ class FREDdata(BaseModel):
     @field_validator('value', mode='before')
     @classmethod
     def value_clean(cls, value):
-        if value in ['None', 'none', '.' ,'']:
+        if value in ['None', 'none','']:
             raise ValueError(f"missing value: {value!r}")
         else:
             return value 
@@ -56,8 +56,12 @@ def pydantic_FRED(ticker: str, data: dict) -> tuple[list[str, str, float], list[
 
     good_data = []
     bad_data = []
+    delibrate_skip = 0
 
     for individual in data: 
+        if (individual['value'] == '.'):
+            delibrate_skip += 1
+            continue 
         try:
             cleaned = FREDdata(date=individual["date"], value=individual["value"])
             good_data.append((ticker, cleaned.date, cleaned.value))
@@ -72,5 +76,5 @@ def pydantic_FRED(ticker: str, data: dict) -> tuple[list[str, str, float], list[
     if ((len_bad / len_total) > 0.05):
         raise ValueError(f"{ticker} ratio of bad_data is greater than 5%")
 
-    print(f"    {ticker} has good: {len_good}, bad: {len_bad} %ofbad: {(len_bad/len_total):.3f}")
+    print(f"    {ticker} has good: {len_good}, bad: {len_bad} % ofbad: {(len_bad/len_total):.3f} and delibrate_skip: {delibrate_skip}")
     return good_data, bad_data
