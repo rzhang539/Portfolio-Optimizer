@@ -17,22 +17,18 @@ def get_stock_prices_AV(ticker: str) -> dict:
 
 def pull_stock_prices(ticker: str, use_cache: bool) -> dict:
 
+    cache_path = CACHE_DIR / f"{ticker}.json"
     if use_cache: 
-        cache_path = CACHE_DIR / f"{ticker}.json"
         if cache_path.exists():
             with open(cache_path, "r", encoding="utf-8") as f:
                 AVdata = json.load(f)
             print(f"{ticker}: loaded from cache")
-        else:
-            AVdata = get_stock_prices_AV(f"{ticker}")
-            with open(cache_path, "w", encoding="utf-8") as f:
-                json.dump(AVdata, f, indent=4)
-            print(f"{ticker}: loaded directly off API")
-    else:
-        AVdata = get_stock_prices_AV(f"{ticker}")
-        with open(cache_path, "w", encoding="utf-8") as f:
-            json.dump(AVdata, f, indent=4)
-        print(f"{ticker}: loaded directly off API")        
+            return AVdata
+        
+    AVdata = get_stock_prices_AV(f"{ticker}")
+    with open(cache_path, "w", encoding="utf-8") as f:
+        json.dump(AVdata, f, indent=4)
+    print(f"{ticker}: loaded directly off API")        
 
     return AVdata 
 
