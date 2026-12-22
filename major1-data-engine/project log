@@ -1,10 +1,15 @@
-2026-12-16 | ~2 build
+2026-12-16 | ~2 hours build
 Did: fetch → validate → store loop, cache path, error handling
 Clicked: "/" in an f-string isn't a path join; ? is for values, not table names; try/except/else
 Fuzzy: f-string vs SQL injection; nested dicts
 Next: run 10 tickers + idempotency check
 
-2026-1218 | ~2hours build
+2026-1218 | ~2 hours build
 
 Did: finished FRED pipeline and database
 Next: learn argparse and cleanup main 
+
+2026-1221 | ~2 hours build 
+
+Did: implemented argparse, writing out a complete stock pipeline fx
+Next: do the same for FRED

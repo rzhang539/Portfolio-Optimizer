@@ -25,11 +25,19 @@ def pydantic_stocks(ticker: str, loaded_data: dict) -> tuple[list[tuple[str, str
             bad_data.append((ticker, date, price))
             print(exe)
 
+    len_good = len(cleaned_data)
+    len_bad = len(bad_data)
+    len_total = len_good + len_bad 
+
+    if ((len_bad/len_total) > 0.05):
+        raise ValueError("ratio of bad_data is greater than 5%")
+
+    print(f"    {ticker} has good: {len_good}, bad: {len_bad}, %ofbad {(len_bad/len_total):.3f}")
     return cleaned_data, bad_data
 
 class FREDdata(BaseModel):
     date: str
-    value: Annotated[float, Field(gt=0)]
+    value: float
 
     @field_validator('date', mode='after')
     @classmethod
@@ -44,7 +52,7 @@ class FREDdata(BaseModel):
         else:
             return value 
         
-def pydantic_FRED(ticker: str, data: list) -> tuple[list[str, str, float], list[str, float]]:
+def pydantic_FRED(ticker: str, data: dict) -> tuple[list[str, str, float], list[str, float]]:
 
     good_data = []
     bad_data = []
@@ -57,4 +65,12 @@ def pydantic_FRED(ticker: str, data: list) -> tuple[list[str, str, float], list[
             # print(exe)
             bad_data.append(individual)
 
+    len_good = len(good_data)
+    len_bad = len(bad_data)
+    len_total = len_good + len_bad
+
+    if ((len_bad / len_total) > 0.05):
+        raise ValueError(f"{ticker} ratio of bad_data is greater than 5%")
+
+    print(f"    {ticker} has good: {len_good}, bad: {len_bad} %ofbad: {(len_bad/len_total):.3f}")
     return good_data, bad_data

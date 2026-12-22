@@ -41,17 +41,19 @@ def get_FRED_data (ticker: str) -> dict:
     data = r.json()
     return data['observations']
 
-def pull_FRED_data(ticker: str) -> dict: 
+def pull_FRED_data(ticker: str, use_cache: bool) -> dict: 
 
     cache_path = CACHE_DIR / f"FRED{ticker}.json"
-    if cache_path.exists():
-        with open(cache_path, "r", encoding="utf-8") as f:
-            FREDData = json.load(f)
-        print(f"loaded {ticker} from cache")
-    else:
-        FREDData = get_FRED_data(ticker)
-        with open(cache_path, "w", encoding="utf-8") as f:
-            json.dump(FREDData, f, indent=4)
-        print(f"loaded {ticker} off API")
+    if use_cache: 
+        if cache_path.exists():
+            with open(cache_path, "r", encoding="utf-8") as f:
+                FREDData = json.load(f)
+            print(f"loaded {ticker} from cache")
+            return FREDData
+
+    FREDData = get_FRED_data(ticker)
+    with open(cache_path, "w", encoding="utf-8") as f:
+        json.dump(FREDData, f, indent=4)
+    print(f"loaded {ticker} off API")
 
     return FREDData 

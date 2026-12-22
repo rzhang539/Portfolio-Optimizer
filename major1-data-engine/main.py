@@ -21,13 +21,45 @@ def stock_full_pipeline(tickers: list, cache: bool) -> None:
         except requests.exceptions.RequestException as exe:
             print(f"request error: {exe}")
             bad_ticker.append(ticker)
+        except ValueError as exe:
+            print(exe)
+            bad_ticker.append(ticker)
         except Exception as exe:
             bad_ticker.append(ticker)
-            print(exe)          
+            print(f"{ticker} failed: {type(exe)}: {exe}")          
         else:
             good_ticker.append(ticker)
-            
-    print(f"successfully backfilled {len(good_ticker)} out of {len(DEFAULT_STOCK_TICKERS)}")
+
+    if cache:        
+        print("\n" + f"successfully backfilled {len(good_ticker)} out of {len(tickers)}" + "\n")
+    else:
+        print("\n" + f"successfulled updated {len(good_ticker)} out of {len(tickers)}" + "\n")
+
+def FRED_full_pipeline(tickers: list, use_cache: bool) -> None:
+
+    good_FRED = []
+    bad_FRED = []
+
+    for ticker in tickers:
+        try: 
+            raw = pull_FRED_data(ticker, use_cache)
+            good_data, bad_data = pydantic_FRED(ticker, raw)
+            insert_FRED_table(good_data)
+        except requests.exceptions.RequestException as exe:
+            print(f"{ticker} failed to request, {type(exe)}: {exe}")
+            bad_FRED.append(ticker)
+        except ValueError as exe:
+            print(exe)
+            bad_FRED.append(ticker)
+        except Exception as exe:
+            print(f"{ticker} failed the pipeline, {type(exe)} : {exe}")
+        else:
+            good_FRED.append(ticker)
+
+    if use_cache:
+        print("\n" + f"successfully backfilled {len(good_FRED)} out of {len(tickers)}" + "\n")
+    else:
+        print("\n" + f"successfulled updated {len(good_FRED)} out of {len(tickers)}" + "\n")        
 
 def main():
 
@@ -35,69 +67,17 @@ def main():
     ensure_dirs()
     init_db()
 
-    #parser 
+    #argparser - backfill by default
     parser = argparse.ArgumentParser(description="Whether to Backfill or Update")
     parser.add_argument("--mode", default='backfill', choices=['backfill', 'update'])
     args = parser.parse_args()
 
     if args.mode == 'backfill':
         stock_full_pipeline(DEFAULT_STOCK_TICKERS, True)
+        FRED_full_pipeline(DEFAULT_FRED_SERIES, True)
     elif args.mode == 'update':
         stock_full_pipeline(DEFAULT_STOCK_TICKERS, False)
-
-    # if any tickers are bad
-    # bad_ticker = []
-    # good_ticker = []
-
-    # for ticker in DEFAULT_STOCK_TICKERS[:10]:
-    #     try:
-    #         raw = pull_stock_prices(ticker)
-    #         clean, bad = pydantic_stocks(ticker, raw)
-    #         print(f"ticker: {ticker} - clean: {len(clean)} - bad: {len(bad)}")
-            
-    #         insert_stock_table(clean)
-    #         confirm = confirm_stock_inDB(ticker)
-    #         print(f"{ticker} has {len(confirm)} entries in DB")
-    #     except requests.exceptions.RequestException as exe:
-    #         print(f"request error: {exe}")
-    #         bad_ticker.append(ticker)
-    #     except Exception as exe:
-    #         bad_ticker.append(ticker)
-    #         print(f"{ticker} failed: {type(exe).__name__}: {exe}")
-    #     else:
-    #         good_ticker.append(ticker)
-
-    # print(f"# good ticker: {len(good_ticker)}")
-    # print(f"{good_ticker}")
-    # print(f"bad ticker: {bad_ticker}")
-
-    #FRED Data
-
-    # bad_FRED = []
-    # good_FRED = []
-
-    # for ticker in DEFAULT_FRED_SERIES[:2]:
-    #     try:
-    #         raw = pull_FRED_data(ticker)
-    #         cleaned_data, bad_data = pydantic_FRED(ticker, raw)
-    #         print(f"  for {ticker}")
-    #         print(f"     cleaned: {len(cleaned_data)}")
-    #         print(f"     bad: {len(bad_data)}")
-    #         insert_FRED_table(cleaned_data)
-    #         from_DB = confirm_FRED_inDB(ticker)
-    #         print(f"     reverted from DB: {len(from_DB)}")
-    #     except requests.exceptions.RequestException as exe:    
-    #         print(exe)
-    #         bad_FRED.append(ticker)
-    #     except Exception as exe:
-    #         bad_FRED.append(ticker)
-    #         print(exe)
-    #     else:
-    #         good_FRED.append(ticker)
-
-    # print(f"number of good FRED: {len(good_FRED)}")
-    # print(good_FRED)
-    # print(f"bad FRED: {bad_FRED}")
+        FRED_full_pipeline(DEFAULT_FRED_SERIES, False) 
 
 
 if __name__ == "__main__":
