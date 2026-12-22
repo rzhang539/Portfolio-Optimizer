@@ -4,3 +4,7 @@ Clicked: "/" in an f-string isn't a path join; ? is for values, not table names;
 Fuzzy: f-string vs SQL injection; nested dicts
 Next: run 10 tickers + idempotency check
 
+2026-1218 | ~2hours build
+
+Did: finished FRED pipeline and database
+Next: learn argparse and cleanup main 
