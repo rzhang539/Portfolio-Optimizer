@@ -23,7 +23,7 @@ def stock_full_pipeline(tickers: list, cache: bool) -> None:
             bad_ticker.append(ticker)
         except Exception as exe:
             bad_ticker.append(ticker)
-            # print(exe)          
+            print(exe)          
         else:
             good_ticker.append(ticker)
             
