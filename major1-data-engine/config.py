@@ -11,6 +11,7 @@ CACHE_DIR = DATA_DIR / "cache"
 
 # API keys & external settings
 ALPHAVANTAGE_KEY = os.getenv("ALPHAVANTAGE_KEY", "").strip()
+ALPHAVANTAGE_KEY_OLD = os.getenv("ALPHAVANTAGE_KEY_OLD", "").strip()
 FRED_API_KEY = os.getenv("FRED_API_KEY", "").strip()
 EDGAR_IDENTITY = os.getenv("AGENT_HEADER", "PortfolioOptimizer user@example.com").strip()
 

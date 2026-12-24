@@ -13,3 +13,9 @@ Next: learn argparse and cleanup main
 
 Did: implemented argparse, writing out a complete stock pipeline fx
 Next: do the same for FRED
+
+2026-122 | ~2 hours build
+
+Did: finished the FRED complete pipeline
+Clicked: some missing data in design should not be necessarily counted towards bad and needs to be grouped differented
+Next: do te adjusted pricing for NVDA and adjust the rest of te model for te adjusted price 
