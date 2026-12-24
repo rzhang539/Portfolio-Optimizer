@@ -14,7 +14,7 @@ def stock_full_pipeline(tickers: list, cache: bool) -> None:
     good_ticker = []
     bad_ticker = []
 
-    for ticker in tickers[:2]:
+    for ticker in tickers:
         try:
             raw = pull_stock_prices(ticker, cache)
             cleaned, bad = pydantic_stocks(ticker, raw)
@@ -67,23 +67,46 @@ def FRED_full_pipeline(tickers: list, use_cache: bool) -> None:
 
 def stock_audit(tickers: list) -> None:
 
+    good_ticker = []
+    bad_ticker = []
+
     print("~~~~ STOCK AUDIT ~~~~")
     for ticker in tickers:
         print(f"{ticker}:")
         cached_PATH = CACHE_DIR / f"{ticker}.json"
-
-        with open(cached_PATH, "r", encoding="utf-8") as f:
-            cached_return = json.load(f)
         
         try:
+            with open(cached_PATH, "r", encoding="utf-8") as f:
+                cached_return = json.load(f)
             returned_list = confirm_stock_inDB(ticker)
+
+            len_return = len(returned_list)
+            len_cached = len(cached_return)
+            percent_diff = (abs(len_cached-len_return))/len_return
+
+            if len_return <= 1:
+                raise ValueError("data from database is <= 1")
+
             print(f"    first entry: {returned_list[0]}")
             print(f"    last entry: {returned_list[-1]}")
-            print(f"    DB has {len(returned_list)} entries, cached JSON has {len(cached_return)}")        
+            print(f"    DB has {len_return} entries, cached JSON has {len_cached}, diff: {percent_diff:.2%}")    
+
+            if percent_diff > 0.025:
+                raise ValueError ("diff between DB and cacheJSON is greater than 2.5%")
+        except ValueError as exe:
+            print(exe)
+            bad_ticker.append(ticker)
         except Exception as exe:
             print(f"{ticker} failed to be extracted from database")
             print(f"{ticker} has an error of {type(exe)}, {exe}")
+            bad_ticker.append(ticker)
+        else:
+            good_ticker.append(ticker)
 
+    print()
+    print(f"audit passed: {len(good_ticker)} out of {len(DEFAULT_STOCK_TICKERS)}")
+    print(f"good tickers: {good_ticker}")
+    print(f"bad tickers: {bad_ticker}")
 
 def main():
 
