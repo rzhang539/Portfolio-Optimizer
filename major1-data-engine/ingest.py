@@ -60,19 +60,19 @@ def pull_FRED_data(ticker: str, use_cache: bool) -> dict:
     return FREDData 
 
 
-def main():
+# def main():
 
-    BASE_dir = Path(__file__).resolve().parent
-    temp_cache = BASE_dir / "ADJ.json"
+#     BASE_dir = Path(__file__).resolve().parent
+#     temp_cache = BASE_dir / "ADJ.json"
 
-    if Path(temp_cache).exists():
-        print("did it get here")
-        return
-    else:
-        with open (temp_cache, "w", encoding="utf-8") as f:
-            return_data = pull_stock_prices("NVDA", False)
-            json.dump(return_data, f, indent=4)
-        print("it got there")
+#     if Path(temp_cache).exists():
+#         print("did it get here")
+#         return
+#     else:
+#         with open (temp_cache, "w", encoding="utf-8") as f:
+#             return_data = pull_stock_prices("NVDA", False)
+#             json.dump(return_data, f, indent=4)
+#         print("it got there")
 
-if __name__ == "__main__":
-    main()
+# if __name__ == "__main__":
+#     main()

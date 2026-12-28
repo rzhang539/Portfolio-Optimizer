@@ -95,7 +95,7 @@ def confirm_FRED_inDB(ticker: str) -> list[tuple]:
                 SELECT *
                 FROM fred
                 WHERE indicator = ?
-                ORDER BY date DESC; 
+                ORDER BY date; 
             """, (ticker,))
             revert = cur.fetchall()
     finally:
@@ -130,7 +130,7 @@ def confirm_stock_inDB(ticker: str) -> list[tuple]:
                 SELECT *
                 FROM stocks
                 WHERE ticker = ?
-                ORDER BY date DESC;
+                ORDER BY date;
             """, (ticker, ),
             )
             revert_list = cur.fetchall()

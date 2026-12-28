@@ -81,11 +81,12 @@ def stock_audit(tickers: list) -> None:
             returned_list = confirm_stock_inDB(ticker)
 
             len_return = len(returned_list)
-            len_cached = len(cached_return)
-            percent_diff = (abs(len_cached-len_return))/len_return
 
             if len_return <= 1:
                 raise ValueError("data from database is <= 1")
+
+            len_cached = len(cached_return)
+            percent_diff = (abs(len_cached-len_return))/len_return
 
             print(f"    first entry: {returned_list[0]}")
             print(f"    last entry: {returned_list[-1]}")
@@ -104,9 +105,62 @@ def stock_audit(tickers: list) -> None:
             good_ticker.append(ticker)
 
     print()
-    print(f"audit passed: {len(good_ticker)} out of {len(DEFAULT_STOCK_TICKERS)}")
+    print(f"audit passed: {len(good_ticker)} out of {len(tickers)}")
     print(f"good tickers: {good_ticker}")
     print(f"bad tickers: {bad_ticker}")
+
+def FRED_audit(series: list) -> None:
+
+    FRED_good = []
+    FRED_bad = []
+    print(f"~~~~FRED AUDIT~~~~")
+
+    for each in series:
+        print(f"{each}:")
+   
+        cache_path = CACHE_DIR / f"FRED{each}.json"
+        
+        try:
+            with open(cache_path, "r", encoding="utf-8") as f:
+                cached_data = json.load(f)
+            DB_data = confirm_FRED_inDB(each)
+
+            cache_skipped = 0
+            for data in cached_data:
+                if data['value'] == ".":
+                    cache_skipped += 1
+
+            len_DB_data = len(DB_data)
+            len_cache_data = len(cached_data) - cache_skipped
+
+            print(f"    DB length: {len_DB_data}")
+            print(f"    cache length: {len_cache_data}")
+            print(f"    cache delibrately skipped: {cache_skipped}")
+
+            if len_DB_data < 1:
+                raise ValueError("database have problems")
+
+            diff = abs(len_DB_data-len_cache_data)/len_cache_data
+            if diff > 0.025:
+                raise ValueError("diff between DB and cache > 2.5%")
+            FRED_good.append(each)
+
+            print(f"    first entry: {DB_data[0]}")
+            print(f"    last entry: {DB_data[-1]}")
+            print(f"    DB has {len_DB_data} entires, cached JSON has {len_cache_data} entries, diff: {diff:.2f}")
+
+        except ValueError as exe:
+            print(f"bad: {each}, {type(exe)}: {exe}")
+            FRED_bad.append(each)
+        except Exception as exe:
+            print(f"bad: {each}, {type(exe)}: {exe}")
+            FRED_bad.append(each)
+
+    print()
+    print(f"audit passed: {len(FRED_good)} out of {len(series)}")
+    print(f"good tickers: {FRED_good}")
+    print(f"bad tickers: {FRED_bad}")
+
 
 def main():
 
@@ -122,7 +176,7 @@ def main():
 
     if args.audit == True:
         stock_audit(DEFAULT_STOCK_TICKERS)
-        # FRED_audit(DEFAULT_FRED_SERIES)
+        FRED_audit(DEFAULT_FRED_SERIES)
         return 
 
     if args.mode == 'backfill':
