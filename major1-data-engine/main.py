@@ -138,20 +138,16 @@ def FRED_audit(series: list) -> None:
             print(f"    cache delibrately skipped: {cache_skipped}")
 
             if len_DB_data < 1:
-                raise ValueError("database have problems")
+                raise ValueError("no rows in DB")
 
             diff = abs(len_DB_data-len_cache_data)/len_cache_data
-            if diff > 0.025:
-                raise ValueError("diff between DB and cache > 2.5%")
+            if diff > 0.005:
+                raise ValueError("diff between DB and cache > 0.5%")
             FRED_good.append(each)
 
             print(f"    first entry: {DB_data[0]}")
             print(f"    last entry: {DB_data[-1]}")
-            print(f"    DB has {len_DB_data} entires, cached JSON has {len_cache_data} entries, diff: {diff:.2f}")
-
-        except ValueError as exe:
-            print(f"bad: {each}, {type(exe)}: {exe}")
-            FRED_bad.append(each)
+            print(f"    DB has {len_DB_data} entires, cached JSON has {len_cache_data} entries, diff: {diff:.2%}")
         except Exception as exe:
             print(f"bad: {each}, {type(exe)}: {exe}")
             FRED_bad.append(each)
