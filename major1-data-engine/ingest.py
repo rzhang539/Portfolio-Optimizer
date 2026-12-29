@@ -14,12 +14,11 @@ def get_stock_prices_AV(ticker: str) -> dict:
     r.raise_for_status()
     time.sleep(5)
     data = r.json()
-    keys = data.keys()
     
-    if ['Weekly Adjusted Time Series'] in keys:
+    if 'Weekly Adjusted Time Series' in data:
         return data['Weekly Adjusted Time Series']
     else: 
-        raise ValueError(f"{data}")
+        raise ValueError("API failed")
 
 def pull_stock_prices(ticker: str, use_cache: bool) -> dict:
 
