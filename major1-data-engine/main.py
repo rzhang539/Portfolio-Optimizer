@@ -1,11 +1,13 @@
 from pipeline import pydantic_stocks, pydantic_FRED
 from database import init_db, insert_FRED_table, confirm_FRED_inDB, insert_stock_table, confirm_stock_inDB, delete_table_DB
 from ingest import pull_stock_prices, pull_FRED_data
-from config import DEFAULT_STOCK_TICKERS, DEFAULT_FRED_SERIES, ensure_dirs, CACHE_DIR
+from config import DEFAULT_STOCK_TICKERS, DEFAULT_FRED_SERIES, ensure_dirs, CACHE_DIR, DB_PATH
 
 import requests
 import argparse 
 import json 
+
+input_DB = DB_PATH 
 
 def stock_full_pipeline(tickers: list, cache: bool) -> None:
 
@@ -18,7 +20,7 @@ def stock_full_pipeline(tickers: list, cache: bool) -> None:
         try:
             raw = pull_stock_prices(ticker, cache)
             cleaned, bad = pydantic_stocks(ticker, raw)
-            insert_stock_table(cleaned)
+            insert_stock_table(input_DB, cleaned)
         except requests.exceptions.RequestException as exe:
             print(f"{ticker} failed, request error: {exe}")
             bad_ticker.append(ticker)
@@ -78,7 +80,7 @@ def stock_audit(tickers: list) -> None:
         try:
             with open(cached_PATH, "r", encoding="utf-8") as f:
                 cached_return = json.load(f)
-            returned_list = confirm_stock_inDB(ticker)
+            returned_list = confirm_stock_inDB(input_DB, ticker)
 
             len_return = len(returned_list)
 

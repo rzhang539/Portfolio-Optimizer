@@ -103,9 +103,9 @@ def confirm_FRED_inDB(ticker: str) -> list[tuple]:
 
     return revert
 
-def insert_stock_table(clean_stock: list) -> None:
+def insert_stock_table(input_DB: str, clean_stock: list) -> None:
 
-    conn = sqlite3.connect(DB)
+    conn = sqlite3.connect(input_DB)
     try:
         with conn:
             cursor = conn.cursor()
@@ -118,11 +118,11 @@ def insert_stock_table(clean_stock: list) -> None:
     finally:
         conn.close()
 
-def confirm_stock_inDB(ticker: str) -> list[tuple]:
+def confirm_stock_inDB(input_DB: str, ticker: str) -> list[tuple]:
 
     revert_list = []
 
-    conn = sqlite3.connect(DB)
+    conn = sqlite3.connect(input_DB)
     try: 
         with conn:
             cur = conn.cursor()
