@@ -48,7 +48,7 @@ def FRED_full_pipeline(tickers: list, use_cache: bool) -> None:
         try: 
             raw = pull_FRED_data(ticker, use_cache)
             good_data, bad_data = pydantic_FRED(ticker, raw)
-            insert_FRED_table(good_data)
+            insert_FRED_table(input_DB, good_data)
         except requests.exceptions.RequestException as exe:
             print(f"{ticker} failed to request, {type(exe)}: {exe}")
             bad_FRED.append(ticker)
@@ -125,7 +125,7 @@ def FRED_audit(series: list) -> None:
         try:
             with open(cache_path, "r", encoding="utf-8") as f:
                 cached_data = json.load(f)
-            DB_data = confirm_FRED_inDB(each)
+            DB_data = confirm_FRED_inDB(input_DB, each)
 
             cache_skipped = 0
             for data in cached_data:
@@ -164,7 +164,7 @@ def main():
 
     #assure the dirs are up, creates DB
     ensure_dirs()
-    init_db()
+    init_db(input_DB)
 
     #argparser - backfill by default
     parser = argparse.ArgumentParser(description="Whether to Backfill or Update")

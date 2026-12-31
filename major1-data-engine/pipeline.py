@@ -52,7 +52,7 @@ class FREDdata(BaseModel):
         else:
             return value 
         
-def pydantic_FRED(ticker: str, data: dict) -> tuple[list[str, str, float], list[str, float]]:
+def pydantic_FRED(ticker: str, data: list) -> tuple[list[str, str, float], list[str, float]]:
 
     good_data = []
     bad_data = []

@@ -1,12 +1,9 @@
 import sqlite3
 from sqlite3 import OperationalError
-from config import DEFAULT_STOCK_TICKERS, DEFAULT_FRED_SERIES, DB_PATH 
 
-DB = DB_PATH
-
-def init_db() -> None:
+def init_db(input_DB: str) -> None:
     
-    conn = sqlite3.connect(DB) 
+    conn = sqlite3.connect(input_DB) 
     
     try:
         with conn:
@@ -51,11 +48,11 @@ def init_db() -> None:
     finally:
         conn.close()
 
-def delete_table_DB(table_name: str) -> None:
+def delete_table_DB(table_name: str, input_DB: str) -> None:
 
     t_name = table_name 
 
-    conn = sqlite3.connect(DB)
+    conn = sqlite3.connect(input_DB)
     try:
         with conn:
             cur = conn.cursor()
@@ -70,9 +67,9 @@ def delete_table_DB(table_name: str) -> None:
         conn.close()
     
 
-def insert_FRED_table(clean_fred: list) -> None:
+def insert_FRED_table(input_DB: str, clean_fred: list) -> None:
 
-    conn = sqlite3.connect(DB)
+    conn = sqlite3.connect(input_DB)
     try:
         with conn:
             cursor = conn.cursor()
@@ -85,9 +82,9 @@ def insert_FRED_table(clean_fred: list) -> None:
     finally:
         conn.close() 
 
-def confirm_FRED_inDB(ticker: str) -> list[tuple]:
+def confirm_FRED_inDB(input_DB: str, ticker: str) -> list[tuple]:
 
-    conn = sqlite3.connect(DB)
+    conn = sqlite3.connect(input_DB)
     try:
         with conn:
             cur = conn.cursor()
