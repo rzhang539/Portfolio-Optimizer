@@ -209,5 +209,5 @@ def test_DB_bad_entries(tmp_path):
     init_db(temp_DB)
     test1 = [('2020-10-10', 1.5)]
 
-    with pytest.raises(Exception):
+    with pytest.raises(sqlite3.ProgrammingError):
         insert_FRED_table(temp_DB, test1)
